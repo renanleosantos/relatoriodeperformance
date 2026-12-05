@@ -3861,7 +3861,7 @@
           const cmp = String(va).localeCompare(String(vb), "pt-BR", { numeric: true });
           return cmp !== 0 ? cmp * dir : (a.seq - b.seq) * dir;
         });
-      /*}
+      }
 
       function syncSortHeaders() {
         const lbl = $("orderLbl");
@@ -3871,16 +3871,6 @@
           th.classList.toggle("sort-active", isCur);
           const ind = th.querySelector(".sort-ind");
           if (ind) ind.textContent = isCur ? (state.asc ? " ↑" : " ↓") : "";
-        });
-      }*/
-        function syncSortHeaders() {
-        const lbl = $("orderLbl");
-        if (lbl) lbl.textContent = state.asc ? "Crescente (↑)" : "Decrescente (↓)";
-        document.querySelectorAll("#lancThead th[data-sort]").forEach((th) => {
-          const isCur = th.dataset.sort === state.sortField;
-          th.classList.toggle("sort-active", isCur);
-          const ind = th.querySelector(".sort-ind");
-          if (ind) ind.textContent = isCur ? (state.asc ? " ↑" : " ↓") : " ↑↓";
         });
       }
 
@@ -7197,47 +7187,9 @@
         // O saldo operacional parte do resultado líquido dos fluxos externos:
         // aportes entram positivos e retiradas saem negativas. Depois disso,
         // cada linha acrescenta o seu Total Líq. Nota na ordem exibida.
-        /*let operationsRunningBalance = r2(Number(externalFlow) || 0);
+        let operationsRunningBalance = r2(Number(externalFlow) || 0);
         const rowsWithDynamicBalance = list.map((t) => {
           const operationValue = r2(Number(t.dayResult ?? t.cashAmount ?? t.net) || 0);
-          operationsRunningBalance = r2(operationsRunningBalance + operationValue);
-          return { trade: t, dynamicBalance: operationsRunningBalance };
-        });
-
-        tbody.innerHTML = rowsWithDynamicBalance.map(({ trade: t, dynamicBalance }) => {
-          const grossVal = r2(Number(t.gross) || 0);
-          const grossClass = grossVal > 0 ? "pos" : (grossVal < 0 ? "neg" : "");
-          const grossText = grossVal < 0 ? fmtBRL(-Math.abs(grossVal)) : fmtBRL(grossVal);
-
-          const totalCostMag = r2(Math.abs(Number(t.costsTotal) || 0));
-
-          const resVal = r2(Number(t.dayResult ?? t.net) || 0);
-          const resClass = resVal > 0 ? "pos" : (resVal < 0 ? "neg" : "");
-          const resText = resVal < 0 ? fmtBRL(-Math.abs(resVal)) : fmtBRL(resVal);
-          const balanceVal = dynamicBalance;
-          const balanceClass = balanceVal > 0 ? "pos" : (balanceVal < 0 ? "neg" : "");
-          const isNota2 = t.notaFormato === "NOTA_2" || /^(WDO|WIN|BIT)/i.test(String(t.asset || ""));
-          const detailsKind = isNota2 ? "NOTA_2" : "NOTA_1";
-          const detailsKey = `${detailsKind}|${t.dateKey}|${t.noteNumber || ""}`;
-
-          return `
-          <tr>
-            <td class="ops-id-col"><span class="badge">${isNota2 ? "N2" : "N1"}</span></td>
-            <td>${fmtDateBR(t.dateKey)}</td>
-            <td>${t.noteNumber || "—"}</td>
-            <td class="num money">${fmtNegCost(totalCostMag)}</td>
-            <td class="num money ${grossClass}" title="${isNota2 ? "16. Valor dos negócios" : "24. Valor Líquido das Operações"}">${grossText}</td>
-            <td class="num money ${resClass}">${resText}</td>
-            <td class="num money ${balanceClass}">${fmtBRL(balanceVal)}</td>
-            <td style="text-align:center;white-space:nowrap">
-              <button type="button" class="btn-mini" data-note-details="${escFullNote(detailsKey)}" title="Ver detalhes completos da nota">Ver nota</button>
-            </td>
-          </tr>
-        `;
-        }).join("");*/
-        let operationsRunningBalance = 0;
-        const rowsWithDynamicBalance = list.map((t) => {
-          const operationValue = r2(Number(t.dayResult ?? t.net) || 0);
           operationsRunningBalance = r2(operationsRunningBalance + operationValue);
           return { trade: t, dynamicBalance: operationsRunningBalance };
         });
