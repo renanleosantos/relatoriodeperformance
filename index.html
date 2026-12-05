@@ -3861,7 +3861,7 @@
           const cmp = String(va).localeCompare(String(vb), "pt-BR", { numeric: true });
           return cmp !== 0 ? cmp * dir : (a.seq - b.seq) * dir;
         });
-      }
+      /*}
 
       function syncSortHeaders() {
         const lbl = $("orderLbl");
@@ -3871,6 +3871,16 @@
           th.classList.toggle("sort-active", isCur);
           const ind = th.querySelector(".sort-ind");
           if (ind) ind.textContent = isCur ? (state.asc ? " ↑" : " ↓") : "";
+        });
+      }*/
+        function syncSortHeaders() {
+        const lbl = $("orderLbl");
+        if (lbl) lbl.textContent = state.asc ? "Crescente (↑)" : "Decrescente (↓)";
+        document.querySelectorAll("#lancThead th[data-sort]").forEach((th) => {
+          const isCur = th.dataset.sort === state.sortField;
+          th.classList.toggle("sort-active", isCur);
+          const ind = th.querySelector(".sort-ind");
+          if (ind) ind.textContent = isCur ? (state.asc ? " ↑" : " ↓") : " ↑↓";
         });
       }
 
