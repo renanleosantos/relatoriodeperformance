@@ -6037,7 +6037,64 @@
               </div>
               ${reportHtml}
               <script>window.addEventListener("load", () => setTimeout(() => { try { window.print(); } catch {} }, 120));<\/script>
-            </body>
+            
+<script>
+(function(){
+const OWNER='renanleosantos',REPO='relatoriodeperformance-dados',PATH='dados.json';
+const TOKEN_KEY='gh_sync_token_v1',TIME_KEY='gh_sync_time_v1';
+const KEYS=['balanco_pessoal_rows_v1','balanco_pessoal_meta_v1','balanco_pessoal_pref_v1','balanco_pessoal_hist_v1','balanco_pessoal_registry_v1','balanco_pessoal_col_widths_v1','balanco_pessoal_real_example_v1','term_perf_trades_v3','term_perf_ledger_v1','term_perf_full_nota1_v1','term_perf_full_nota2_v1'];
+let sha=null,timer=null,busy=false;
+const btn=document.createElement('button');btn.textContent='☁️';btn.title='Sincronizar';btn.style.cssText='position:fixed;right:12px;bottom:12px;z-index:99999;width:44px;height:44px;border-radius:50%;border:0;background:#111;color:#fff;font-size:20px;box-shadow:0 2px 10px #0008';
+document.body.appendChild(btn);
+const status=s=>btn.textContent=s;
+const token=()=>localStorage.getItem(TOKEN_KEY)||'';
+const headers=()=>({'Authorization':'Bearer '+token(),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+function snapshot(){const d={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d[k]=v});return d}
+async function pull(){
+ if(!token()){status('☁️');return}
+ status('⏳');
+ try{
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{headers:headers(),cache:'no-store'});
+  if(r.status===404){await push(true);return}
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();sha=j.sha;
+  const remote=JSON.parse(b64d(j.content));
+  const localTime=+localStorage.getItem(TIME_KEY)||0;
+  if(remote.updatedAt>localTime){
+    Object.entries(remote.data||{}).forEach(([k,v])=>{if(KEYS.includes(k))localStorage.setItem(k,v)});
+    localStorage.setItem(TIME_KEY,String(remote.updatedAt));
+    status('☁️✓');location.reload();return;
+  }
+  status('☁️✓');
+ }catch(e){console.warn(e);status('☁️!')}
+}
+async function push(force){
+ if(!token()||busy)return;busy=true;status('⏳');
+ try{
+  if(!sha&&!force){const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{headers:headers(),cache:'no-store'});if(r.ok)sha=(await r.json()).sha}
+  const updatedAt=Date.now();
+  const body={message:'sync performance',content:b64e(JSON.stringify({updatedAt,data:snapshot()}))};
+  if(sha)body.sha=sha;
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{method:'PUT',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();sha=j.content.sha;localStorage.setItem(TIME_KEY,String(updatedAt));status('☁️✓');
+ }catch(e){console.warn(e);status('☁️!')}finally{busy=false}
+}
+const orig=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(k,v){orig(k,v);if(KEYS.includes(k)&&token()){clearTimeout(timer);timer=setTimeout(()=>push(false),3000)}};
+btn.onclick=async()=>{
+ if(!token()){
+   const t=prompt('Cole a chave do GitHub (só desta vez neste aparelho):');
+   if(t&&t.trim()){orig(TOKEN_KEY,t.trim());await pull()}
+ }else if(confirm('Sincronizar agora? Cancelar = trocar a chave.')){await pull();await push(false)}
+ else{const t=prompt('Cole a nova chave:');if(t&&t.trim()){orig(TOKEN_KEY,t.trim());sha=null;await pull()}}
+};
+window.addEventListener('load',()=>setTimeout(pull,800));
+})();
+</script>
+</body>
             </html>
           `);
           popup.document.close();
@@ -8217,5 +8274,62 @@
       });
     }
   </script>
+
+<script>
+(function(){
+const OWNER='renanleosantos',REPO='relatoriodeperformance-dados',PATH='dados.json';
+const TOKEN_KEY='gh_sync_token_v1',TIME_KEY='gh_sync_time_v1';
+const KEYS=['balanco_pessoal_rows_v1','balanco_pessoal_meta_v1','balanco_pessoal_pref_v1','balanco_pessoal_hist_v1','balanco_pessoal_registry_v1','balanco_pessoal_col_widths_v1','balanco_pessoal_real_example_v1','term_perf_trades_v3','term_perf_ledger_v1','term_perf_full_nota1_v1','term_perf_full_nota2_v1'];
+let sha=null,timer=null,busy=false;
+const btn=document.createElement('button');btn.textContent='☁️';btn.title='Sincronizar';btn.style.cssText='position:fixed;right:12px;bottom:12px;z-index:99999;width:44px;height:44px;border-radius:50%;border:0;background:#111;color:#fff;font-size:20px;box-shadow:0 2px 10px #0008';
+document.body.appendChild(btn);
+const status=s=>btn.textContent=s;
+const token=()=>localStorage.getItem(TOKEN_KEY)||'';
+const headers=()=>({'Authorization':'Bearer '+token(),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+function snapshot(){const d={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d[k]=v});return d}
+async function pull(){
+ if(!token()){status('☁️');return}
+ status('⏳');
+ try{
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{headers:headers(),cache:'no-store'});
+  if(r.status===404){await push(true);return}
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();sha=j.sha;
+  const remote=JSON.parse(b64d(j.content));
+  const localTime=+localStorage.getItem(TIME_KEY)||0;
+  if(remote.updatedAt>localTime){
+    Object.entries(remote.data||{}).forEach(([k,v])=>{if(KEYS.includes(k))localStorage.setItem(k,v)});
+    localStorage.setItem(TIME_KEY,String(remote.updatedAt));
+    status('☁️✓');location.reload();return;
+  }
+  status('☁️✓');
+ }catch(e){console.warn(e);status('☁️!')}
+}
+async function push(force){
+ if(!token()||busy)return;busy=true;status('⏳');
+ try{
+  if(!sha&&!force){const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{headers:headers(),cache:'no-store'});if(r.ok)sha=(await r.json()).sha}
+  const updatedAt=Date.now();
+  const body={message:'sync performance',content:b64e(JSON.stringify({updatedAt,data:snapshot()}))};
+  if(sha)body.sha=sha;
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{method:'PUT',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();sha=j.content.sha;localStorage.setItem(TIME_KEY,String(updatedAt));status('☁️✓');
+ }catch(e){console.warn(e);status('☁️!')}finally{busy=false}
+}
+const orig=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(k,v){orig(k,v);if(KEYS.includes(k)&&token()){clearTimeout(timer);timer=setTimeout(()=>push(false),3000)}};
+btn.onclick=async()=>{
+ if(!token()){
+   const t=prompt('Cole a chave do GitHub (só desta vez neste aparelho):');
+   if(t&&t.trim()){orig(TOKEN_KEY,t.trim());await pull()}
+ }else if(confirm('Sincronizar agora? Cancelar = trocar a chave.')){await pull();await push(false)}
+ else{const t=prompt('Cole a nova chave:');if(t&&t.trim()){orig(TOKEN_KEY,t.trim());sha=null;await pull()}}
+};
+window.addEventListener('load',()=>setTimeout(pull,800));
+})();
+</script>
 </body>
 </html>
